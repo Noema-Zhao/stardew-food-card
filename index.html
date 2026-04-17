@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>星露谷风格标签生成器 | 可拖拽卡片合成器</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            background: #2b2b1f;
+            font-family: 'Segoe UI', 'Courier New', monospace;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .app-container {
+            max-width: 1400px;
+            width: 100%;
+            background: #4a3b2c;
+            border-radius: 28px;
+            box-shadow: 0 12px 25px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.2);
+            padding: 20px;
+            border: 4px solid #2c2418;
+        }
+
+        h1 {
+            font-family: 'Press Start 2P', 'Courier New', monospace;
+            font-size: 20px;
+            text-align: center;
+            color: #f9e2a1;
+            text-shadow: 3px 3px 0 #6b4c2c;
+            margin-top: 0;
+            margin-bottom: 20px;
+            letter-spacing: 2px;
+        }
+
+        .main-layout {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 24px;
+            justify-content: center;
+        }
+
+        .form-panel {
+            flex: 1.2;
+            min-width: 280px;
+            background: #5e4b34;
+            padding: 18px;
+            border-radius: 20px;
+            box-shadow: inset 0 0 0 2px #7f684b, 0 5px 0 #2d241a;
+            border: 1px solid #b2926a;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 11px;
+            color: #f3d382;
+            margin-bottom: 6px;
+            letter-spacing: 1px;
+        }
+
+        input, textarea {
+            background: #2f2a22;
+            border: 2px solid #7c6446;
+            color: #ffecb3;
+            font-family: 'Courier New', 'VT323', monospace;
+            font-size: 14px;
+            padding: 8px 12px;
+            border-radius: 12px;
+            font-weight: bold;
+            transition: 0.1s linear;
+        }
+
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: #ffcd7e;
+            box-shadow: 0 0 0 2px #f5b642;
+        }
+
+        .row-2cols {
+            display: flex;
+            gap: 12px;
+        }
+        .row-2cols .form-group {
+            flex: 1;
+        }
+
+        .input-narrow {
+            max-width: 64px !important;
+            min-width: 0;
+            width: 64px !important;
+        }
+
+        button {
+            background: #6f4f2e;
+            border: none;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 12px;
+            padding: 8px 12px;
+            color: #f9e2a1;
+            border-radius: 30px;
+            cursor: pointer;
+            box-shadow: 0 3px 0 #3a2a1c;
+            transition: 0.07s linear;
+            margin-top: 8px;
+        }
+
+        button:active {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 #3a2a1c;
+        }
+
+        .preview-label-area {
+            margin-top: 20px;
+            background: #3e2e20;
+            border-radius: 16px;
+            padding: 12px;
+            text-align: center;
+            position: relative;
+            overflow: auto;
+            display: inline-block;
+            width: 100%;
+        }
+        .preview-label-area p {
+            font-family: monospace;
+            color: #e7c27d;
+            margin: 0 0 8px 0;
+            font-size: 12px;
+        }
+
+        .preview-bg-img {
+            display: block;
+            margin: 0 auto;
+            width: auto;
+            height: auto;
+            max-width: 100%;
+            border-radius: 12px;
+            background: #3a2a1f;
+            image-rendering: crisp-edges;
+            image-rendering: pixelated;
+        }
+        
+        .preview-label-overlay {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        .canvas-panel {
+            flex: 2;
+            min-width: 480px;
+            background: #2d2418;
+            border-radius: 24px;
+            padding: 16px;
+            box-shadow: inset 0 0 0 2px #7f684b, 0 5px 0 #1f1911;
+        }
+
+        .canvas-toolbar {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            margin-bottom: 16px;
+        }
+
+        .zoom-control {
+            background: #4b3927;
+            padding: 5px 12px;
+            border-radius: 40px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .zoom-control span {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 11px;
+            color: #ffdfa5;
+        }
+
+        input[type="range"] {
+            width: 140px;
+            background: #2c2418;
+            height: 4px;
+            border-radius: 12px;
+        }
+
+        .coord-info {
+            font-family: monospace;
+            background: #1e1912;
+            padding: 6px 12px;
+            border-radius: 30px;
+            font-size: 12px;
+            color: #bfa26b;
+        }
+
+        #compositeCanvas {
+            background: #5d4a34;
+            border-radius: 18px;
+            box-shadow: 0 8px 18px black;
+            display: block;
+            margin: 0 auto;
+            cursor: grab;
+            max-width: 100%;
+            height: auto;
+            border: 3px solid #e6c394;
+        }
+        #compositeCanvas:active {
+            cursor: grabbing;
+        }
+
+        .action-buttons {
+            margin-top: 20px;
+            display: flex;
+            gap: 14px;
+            justify-content: center;
+        }
+
+        .btn-download {
+            background: #5c813d;
+            box-shadow: 0 3px 0 #2b4a1a;
+        }
+
+        .btn-reset {
+            background: #8b5a2b;
+        }
+
+        footer {
+            text-align: center;
+            font-size: 12px;
+            color: #c9ae7a;
+            margin-top: 20px;
+            font-family: monospace;
+        }
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+</head>
+<body>
+<div class="app-container">
+    <h1>✦ 星露谷物语 · 料理标签工坊 ✦</h1>
+    <div class="main-layout">
+        <div class="form-panel">
+            <div class="form-group">
+                <label>🏠 餐厅名称</label>
+                <input type="text" id="restName" value="餐厅名称" placeholder="例: 九乡日本料理">
+            </div>
+            <div class="row-2cols">
+                <div class="form-group">
+                    <label>🍽️ 菜品类型</label>
+                    <input type="text" id="dishType" value="菜品名称" placeholder="菜品/主食">
+                </div>
+                <div class="form-group">
+                    <label>💰 价格 (G)</label>
+                    <input type="number" id="price" value="45" step="1">
+                </div>
+            </div>
+            <div class="form-group">
+                <label>📝 描述 (风味小字)</label>
+                <textarea id="description" rows="2" placeholder="好吃的感觉...">好吃的感觉...</textarea>
+            </div>
+            <div class="row-2cols">
+                <div class="form-group">
+                    <label>⚡ 能量</label>
+                    <input type="number" id="energy" value="50" step="1" class="input-narrow" min="-999" max="999">
+                </div>
+                <div class="form-group">
+                    <label>❤️ 生命值</label>
+                    <input type="number" id="health" value="20" step="1" class="input-narrow" min="-999" max="999">
+                </div>
+                <div class="form-group">
+                    <label>🍀 运气</label>
+                    <input type="number" id="luck" value="5" step="1" class="input-narrow" min="-999" max="999">
+                </div>
+                <div class="form-group">
+                    <label>👟 速度</label>
+                    <input type="number" id="speed" value="5" step="1" min="-999" max="999">
+                </div>
+            </div>
+            <div class="form-group">
+                <div class="form-group">
+                    <label>⏱️ 持续时间</label>
+                    <input type="text" id="duration" value="30:00" placeholder="30:00">
+                </div>
+                
+            </div>
+            <div class="preview-label-area" id="labelPreviewContainer" style="position:relative; overflow: auto;">
+                <p>✨ 实时标签预览 ✨</p>
+                <img id="labelPreviewBg" src="./background_food.jpg" class="preview-bg-img" style="display:block;">
+                <canvas id="labelPreviewOverlay" class="preview-label-overlay"></canvas>
+            </div>
+        </div>
+
+        <div class="canvas-panel">
+            <div class="canvas-toolbar">
+                <div class="zoom-control">
+                    <span>🔍 标签缩放</span>
+                    <input type="range" id="labelScale" min="0.4" max="1.8" step="0.01" value="1.0">
+                    <span id="scaleValue">1.00</span>
+                </div>
+                <button id="resetPositionBtn" class="btn-reset">⟳ 重置位置</button>
+                <div class="coord-info">🖱️ 鼠标按住标签卡片即可拖拽移动</div>
+            </div>
+            <canvas id="compositeCanvas" width="700" height="500" style="width:100%; height:auto; cursor: grab; image-rendering: crisp-edges; image-rendering: pixelated;"></canvas>
+            <div class="action-buttons">
+                <button id="uploadImageBtn">📤 上传食物图片</button>
+                <button id="downloadBtn" class="btn-download">💾 下载最终图片</button>
+            </div>
+            <footer>⭐ 星露谷风格标签 | 拖拽移动卡片位置 & 自由合成 ⭐</footer>
+        </div>
+    </div>
+</div>
+
+<script>
+(function(){
+    // --------------- DOM 绑定 ------------------
+    const restNameInput = document.getElementById('restName');
+    const dishTypeInput = document.getElementById('dishType');
+    const descriptionInput = document.getElementById('description');
+    const energyInput = document.getElementById('energy');
+    const healthInput = document.getElementById('health');
+    const luckInput = document.getElementById('luck');
+    const speedInput = document.getElementById('speed');
+    const durationInput = document.getElementById('duration');
+    const priceInput = document.getElementById('price');
+    const labelScaleSlider = document.getElementById('labelScale');
+    const scaleValueSpan = document.getElementById('scaleValue');
+    const resetPosBtn = document.getElementById('resetPositionBtn');
+    const uploadBtn = document.getElementById('uploadImageBtn');
+    const downloadBtn = document.getElementById('downloadBtn');
+    const labelPreviewBg = document.getElementById('labelPreviewBg');      // 预览区的背景图 <img>
+    const labelPreviewOverlay = document.getElementById('labelPreviewOverlay');
+    const labelPreviewContainer = document.getElementById('labelPreviewContainer');
+    const compositeCanvas = document.getElementById('compositeCanvas');
+    const ctxComposite = compositeCanvas.getContext('2d');
+
+    // 不再单独 new Image，直接使用 labelPreviewBg 作为卡片背景源
+
+    let currentLabelImage = null;
+    let currentBgImage = null;
+    let labelX = 50, labelY = 50;
+    let currentScale = 1.0;
+    const compositeWidth = 700, compositeHeight = 500;
+    let bgDrawRect = { x: 0, y: 0, w: compositeWidth, h: compositeHeight };
+
+    // 换行辅助
+    function wrapText(text, maxWidth, ctx) {
+        const chars = text.split('');
+        const lines = [];
+        let currentLine = '';
+        for(let ch of chars){
+            let testLine = currentLine + ch;
+            let metrics = ctx.measureText(testLine);
+            if(metrics.width > maxWidth && currentLine.length > 0){
+                lines.push(currentLine);
+                currentLine = ch;
+            } else {
+                currentLine = testLine;
+            }
+        }
+        if(currentLine) lines.push(currentLine);
+        return lines.length ? lines : [text];
+    }
+
+    // 绘制卡片（背景直接取自预览区已加载的图片）
+    function drawLabelOnCanvas(ctx, width, height, data) {
+        const { name, category, desc, energy, health, luck, speed, duration, priceVal} = data;
+        
+        ctx.clearRect(0, 0, width, height);
+        
+        // ★ 核心修改：直接使用预览区的图片元素作为背景源
+        const bgImage = labelPreviewBg;
+        if (bgImage && bgImage.complete && bgImage.naturalWidth > 0) {
+            ctx.drawImage(bgImage, 0, 0, width, height);
+        } else {
+            // 降级：绘制星露谷风格内置纹理（确保任何情况都有背景）
+            ctx.fillStyle = '#5e3e1c';
+            ctx.fillRect(0, 0, width, height);
+            ctx.strokeStyle = '#b58b4a';
+            ctx.lineWidth = 4;
+            ctx.strokeRect(2, 2, width - 4, height - 4);
+            ctx.fillStyle = '#8b5e2e';
+            for (let i = 0; i < height; i += 12) {
+                ctx.fillRect(0, i, width, 4);
+            }
+            ctx.fillStyle = '#a77b44';
+            [[4,4],[width-8,4],[4,height-8],[width-8,height-8]].forEach(([x,y]) => {
+                ctx.fillRect(x, y, 6, 6);
+            });
+            ctx.fillStyle = 'rgba(30, 20, 10, 0.3)';
+            ctx.fillRect(0, 0, width, height);
+        }
+        
+        // 根据尺寸调整字体（固定卡片 200x238 专用参数）
+        const isFixedCard = (width === 200 && height === 238);
+        const padding = isFixedCard ? 12 : Math.max(12, width * 0.08);
+        const attrXOffset = isFixedCard ? 40 : Math.min(50, width * 0.22);
+        const baseFontSizeTitle = isFixedCard ? 14 : Math.max(14, width * 0.07);
+        const baseFontSizeCategory = isFixedCard ? 14 : Math.max(14, width * 0.06);
+        const baseFontSizeDesc = isFixedCard ? 14 : Math.max(14, width * 0.06);
+        const baseFontSizeAttr = isFixedCard ? 14 : Math.max(14, width * 0.06);
+        const lineHeightTitle = isFixedCard ? 18 : Math.max(16, height * 0.09);
+        const lineHeightNormal = isFixedCard ? 22 : Math.max(22, height * 0.08);
+        const lineHeightDesc = isFixedCard ? 14 : Math.max(14, height * 0.08);
+
+        // 阴影设置
+        function fillTextWithShadow(ctx, text, x, y, color) {
+            // 绘制右下灰色阴影
+            ctx.save();
+            ctx.fillStyle = 'rgba(100, 100, 100, 0.22)';
+       
+       
+       
+            ctx.fillText(text, x + 1, y + 1);
+            ctx.restore();
+            ctx.save();
+            ctx.fillStyle = color;
+            ctx.fillText(text, x, y);
+            ctx.restore();
+        }
+
+        let y = padding ;
+
+        // 标题
+        ctx.font = `bold ${baseFontSizeTitle}px "Press Start 2P", "Courier New", monospace`;
+        ctx.textBaseline = 'top';
+        let displayName = name.length > 18 ? name.substring(0, 16) + '..' : name;
+        fillTextWithShadow(ctx, displayName, padding, y, '#000000');
+        y += lineHeightTitle;
+
+        // 菜品类型
+        ctx.font = `bold ${baseFontSizeCategory}px "Press Start 2P", monospace`;
+        let displayCategory = category.length > 12 ? category.substring(0, 10) + '..' : category;
+        fillTextWithShadow(ctx, displayCategory, padding, y, '#BF7A41');
+        y += lineHeightNormal + 14  ;
+
+        // 描述
+        ctx.font = `bold ${baseFontSizeDesc}px "Courier New", monospace`;
+        const descMaxWidth = width - padding * 2;
+        let descLines = wrapText(desc, descMaxWidth, ctx);
+        for(let line of descLines.slice(0, 2)) {
+            fillTextWithShadow(ctx, line, padding, y, '#000000');
+            y += lineHeightDesc;
+        }
+        y += 8;
+
+        // 属性
+        ctx.font = `bold ${baseFontSizeAttr}px "Press Start 2P", monospace`;
+        fillTextWithShadow(ctx, `${energy >= 0 ? '+' : ''}${energy} 能量`, attrXOffset, y, '#000000');
+        y += lineHeightNormal;
+        fillTextWithShadow(ctx, `${health >= 0 ? '+' : ''}${health} 生命`, attrXOffset, y, '#000000');
+        y += lineHeightNormal+10;
+        fillTextWithShadow(ctx, `${luck >= 0 ? '+' : ''}${luck} 运气`, attrXOffset, y, '#000000');
+        y += lineHeightNormal;
+        fillTextWithShadow(ctx, `${speed >= 0 ? '+' : ''}${speed} 速度`, attrXOffset, y, '#000000');
+        y += lineHeightNormal;
+
+        ctx.font = `bold ${baseFontSizeAttr}px "Press Start 2P", monospace`;
+        fillTextWithShadow(ctx, `${duration}`, attrXOffset, y, '#000000');
+        y += lineHeightNormal + 6;
+
+        fillTextWithShadow(ctx, `${priceVal}`, padding, y, '#000000');
+        y += lineHeightNormal;
+    }
+
+    // 左侧预览区更新（文字覆盖层）
+    function updateLabelPreview() {
+        if(!labelPreviewBg.complete || labelPreviewBg.naturalWidth === 0) {
+            setTimeout(updateLabelPreview, 50);
+            return;
+        }
+        const origW = labelPreviewBg.naturalWidth;
+        const origH = labelPreviewBg.naturalHeight;
+        let displayWidth = origW;
+        let displayHeight = origH;
+        const maxWidth = 500;
+        if(displayWidth > maxWidth) {
+            const ratio = maxWidth / displayWidth;
+            displayWidth = maxWidth;
+            displayHeight = origH * ratio;
+        }
+        labelPreviewBg.style.width = displayWidth + 'px';
+        labelPreviewBg.style.height = displayHeight + 'px';
+        labelPreviewOverlay.width = displayWidth;
+        labelPreviewOverlay.height = displayHeight;
+        labelPreviewOverlay.style.width = displayWidth + 'px';
+        labelPreviewOverlay.style.height = displayHeight + 'px';
+        labelPreviewContainer.style.width = displayWidth + 'px';
+        labelPreviewContainer.style.height = displayHeight + 'px';
+        
+        const ctx = labelPreviewOverlay.getContext('2d');
+        const data = {
+            name: restNameInput.value.trim() || "无名餐厅",
+            category: dishTypeInput.value.trim() || "菜品",
+            desc: descriptionInput.value.trim() || "美味的一餐",
+            energy: Number(energyInput.value) || 0,
+            health: Number(healthInput.value) || 0,
+            luck: Number(luckInput.value) || 0,
+            speed: Number(speedInput.value) || 0,
+            duration: durationInput.value.trim() || "00:00",
+            priceVal: parseInt(priceInput.value) || 0
+            
+        };
+        drawLabelOnCanvas(ctx, displayWidth, displayHeight, data);
+    }
+
+    // 生成右侧固定尺寸卡片（200x238），背景直接使用预览区图片
+    async function generateStardewLabel() {
+        const cardWidth = 200;
+        const cardHeight = 238;
+        
+        // 确保预览区背景图已加载（如果尚未完成，等待一下）
+        if (!labelPreviewBg.complete) {
+            await Promise.race([
+                new Promise(resolve => { labelPreviewBg.onload = resolve; }),
+                new Promise(resolve => setTimeout(resolve, 2000))
+            ]);
+        }
+        
+        const name = restNameInput.value.trim() || "无名餐厅";
+        const category = dishTypeInput.value.trim() || "菜品";
+        const desc = descriptionInput.value.trim() || "美味的一餐";
+        const energy = Number(energyInput.value) || 0;
+        const health = Number(healthInput.value) || 0;
+        const luck = Number(luckInput.value) || 0;
+        const speed = Number(speedInput.value) || 0;
+        const duration = durationInput.value.trim() || "00:00";
+        const priceVal = parseInt(priceInput.value) || 0;
+        
+        const canvas = document.createElement('canvas');
+        canvas.width = cardWidth;
+        canvas.height = cardHeight;
+        const ctx = canvas.getContext('2d');
+        
+        const data = { name, category, desc, energy, health, luck, speed, duration, priceVal };
+        drawLabelOnCanvas(ctx, cardWidth, cardHeight, data);
+        
+        return new Promise((resolve) => {
+            const img = new Image();
+            img.onload = () => resolve(img);
+            img.src = canvas.toDataURL();
+        });
+    }
+
+    // 重绘右侧合成画布
+    function redrawComposite() {
+        ctxComposite.clearRect(0, 0, compositeWidth, compositeHeight);
+        if(currentBgImage) {
+            const imgW = currentBgImage.width;
+            const imgH = currentBgImage.height;
+            const canvasRatio = compositeWidth / compositeHeight;
+            const imgRatio = imgW / imgH;
+            let drawW, drawH, offsetX, offsetY;
+            if(imgRatio > canvasRatio) {
+                drawW = compositeWidth;
+                drawH = compositeWidth / imgRatio;
+                offsetX = 0;
+                offsetY = (compositeHeight - drawH) / 2;
+            } else {
+                drawH = compositeHeight;
+                drawW = compositeHeight * imgRatio;
+                offsetX = (compositeWidth - drawW) / 2;
+                offsetY = 0;
+            }
+            ctxComposite.drawImage(currentBgImage, offsetX, offsetY, drawW, drawH);
+        } else {
+            ctxComposite.fillStyle = '#4c3a28';
+            ctxComposite.fillRect(0, 0, compositeWidth, compositeHeight);
+            ctxComposite.fillStyle = '#d4b27a';
+            ctxComposite.font = '12px "Press Start 2P", monospace';
+            ctxComposite.fillText("✨ 点击下方按钮上传食物图片 ✨", compositeWidth/2-150, compositeHeight/2);
+        }
+        if(currentLabelImage) {
+            const scaledW = currentLabelImage.width * currentScale;
+            const scaledH = currentLabelImage.height * currentScale;
+            labelX = Math.min(Math.max(labelX, -scaledW + 30), compositeWidth - 30);
+            labelY = Math.min(Math.max(labelY, -scaledH + 30), compositeHeight - 30);
+            ctxComposite.drawImage(currentLabelImage, labelX, labelY, scaledW, scaledH);
+        }
+    }
+
+    function resetLabelPosition() {
+        if(!currentLabelImage) return;
+        const w = currentLabelImage.width * currentScale;
+        const h = currentLabelImage.height * currentScale;
+        labelX = (compositeWidth - w) / 2;
+        labelY = (compositeHeight - h) / 2;
+        redrawComposite();
+    }
+
+    function setupImageUpload() {
+        const fileInput = document.createElement('input');
+        fileInput.type = 'file';
+        fileInput.accept = 'image/*';
+        uploadBtn.addEventListener('click', () => fileInput.click());
+        fileInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if(!file) return;
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                const img = new Image();
+                img.onload = () => {
+                    currentBgImage = img;
+                    redrawComposite();
+                };
+                img.src = ev.target.result;
+            };
+            reader.readAsDataURL(file);
+        });
+    }
+
+    function bindScale() {
+        labelScaleSlider.addEventListener('input', (e) => {
+            currentScale = parseFloat(e.target.value);
+            scaleValueSpan.innerText = currentScale.toFixed(2);
+            redrawComposite();
+        });
+    }
+
+    function initDrag() {
+        let dragging = false;
+        let lastX = 0, lastY = 0;
+        compositeCanvas.addEventListener('mousedown', (e) => {
+            const rect = compositeCanvas.getBoundingClientRect();
+            const scaleX = compositeCanvas.width / rect.width;
+            const scaleY = compositeCanvas.height / rect.height;
+            let mouseX = (e.clientX - rect.left) * scaleX;
+            let mouseY = (e.clientY - rect.top) * scaleY;
+            if(currentLabelImage) {
+                const w = currentLabelImage.width * currentScale;
+                const h = currentLabelImage.height * currentScale;
+                if(mouseX >= labelX && mouseX <= labelX + w && mouseY >= labelY && mouseY <= labelY + h) {
+                    dragging = true;
+                    lastX = mouseX - labelX;
+                    lastY = mouseY - labelY;
+                    compositeCanvas.style.cursor = 'grabbing';
+                    e.preventDefault();
+                }
+            }
+        });
+        window.addEventListener('mousemove', (e) => {
+            if(!dragging) return;
+            const rect = compositeCanvas.getBoundingClientRect();
+            const scaleX = compositeCanvas.width / rect.width;
+            const scaleY = compositeCanvas.height / rect.height;
+            let mouseX = (e.clientX - rect.left) * scaleX;
+            let mouseY = (e.clientY - rect.top) * scaleY;
+            labelX = mouseX - lastX;
+            labelY = mouseY - lastY;
+            redrawComposite();
+        });
+        window.addEventListener('mouseup', () => {
+            dragging = false;
+            compositeCanvas.style.cursor = 'grab';
+        });
+    }
+
+    async function init() {
+        setupImageUpload();
+        bindScale();
+        initDrag();
+        resetPosBtn.addEventListener('click', resetLabelPosition);
+        downloadBtn.addEventListener('click', () => {
+            const link = document.createElement('a');
+            link.download = 'stardew_food_card.png';
+            link.href = compositeCanvas.toDataURL('image/png');
+            link.click();
+        });
+        
+        // 等待预览区背景图加载（因为我们要用它绘制右侧卡片）
+        if (!labelPreviewBg.complete) {
+            await Promise.race([
+                new Promise(r => { labelPreviewBg.onload = r; }),
+                new Promise(r => setTimeout(r, 2000))
+            ]);
+        }
+        
+        updateLabelPreview();
+        currentLabelImage = await generateStardewLabel();
+        resetLabelPosition();
+        redrawComposite();
+        
+        const inputs = [restNameInput, dishTypeInput, descriptionInput, energyInput, healthInput, luckInput, speedInput, durationInput, priceInput];
+        inputs.forEach(inp => inp.addEventListener('input', async () => {
+            updateLabelPreview();
+            currentLabelImage = await generateStardewLabel();
+            resetLabelPosition();
+            redrawComposite();
+        }));
+    }
+    
+    init();
+})();
+</script>
+</body>
+</html>
